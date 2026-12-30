@@ -1,203 +1,292 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>सुपर मिनी प्लेटफॉर्मर</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>सुपर मारियो स्टाइल प्लेटफॉर्मर - 50 स्तर</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #1a1a2e; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow: hidden; }
-  #hud { width: 800px; max-width: 96vw; display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #16213e; border: 2px solid #0f3460; border-bottom: none; border-radius: 10px 10px 0 0; font-size: 16px; font-weight: bold; }
-  canvas { width: 800px; max-width: 96vw; height: auto; display: block; background: #5c94fc; border: 2px solid #0f3460; border-radius: 0 0 10px 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-  #controls { margin-top: 12px; font-size: 14px; color: #cbd5e1; text-align: center; }
-  #touch { display: none; margin-top: 12px; gap: 12px; }
-  .btn { background: #0f3460; color: #fff; border: 2px solid #e94560; border-radius: 8px; padding: 12px 20px; font-size: 18px; font-weight: bold; user-select: none; }
-  @media (max-width: 820px) { #touch { display: flex; } }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #0f172a; color: #f8fafc; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 8px; overflow: hidden; }
+  #game-wrap { width: 100%; max-width: 820px; background: #1e293b; border-radius: 14px; padding: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid #334155; }
+  #hud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 8px; background: #0f172a; border-radius: 10px; font-size: 14px; font-weight: 700; }
+  .hud-item span { color: #fbbf24; }
+  #canvas-box { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: #000; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  #overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; gap: 10px; overflow-y: auto; }
+  #overlay.hidden { display: none; }
+  #overlay h1 { font-size: clamp(20px, 4vw, 30px); color: #38bdf8; }
+  #overlay p { font-size: 13px; color: #cbd5e1; max-width: 560px; }
+  .sel-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
+  .sel-btn { background: #334155; color: #f8fafc; border: 2px solid transparent; padding: 6px 11px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; transition: 0.15s; }
+  .sel-btn.active { border-color: #38bdf8; background: #0284c7; }
+  .primary-btn { margin-top: 6px; background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; border: none; padding: 10px 26px; border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
+  #controls-info { text-align: center; font-size: 11px; color: #94a3b8; margin: 6px 0 8px; }
+  #touch-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 4px; }
+  .t-group { display: flex; gap: 8px; }
+  .t-btn { min-width: 62px; height: 48px; border-radius: 12px; border: 2px solid #ef4444; background: #1e3a5f; color: #fff; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  .t-btn.power { border-color: #38bdf8; background: #0369a1; min-width: 82px; font-size: 13px; }
+  .t-btn:active { transform: scale(0.94); filter: brightness(1.2); }
 </style>
 </head>
 <body>
-<div id="hud">
-  <div>स्कोर: <span id="score">0</span></div>
-  <div>सिक्के: <span id="coins">0</span></div>
-  <div>जीवन: <span id="lives">3</span></div>
-</div>
-<canvas id="game" width="800" height="450"></canvas>
-<div id="controls">
-  नियंत्रण: ⬅️ / ➡️ (या A / D) चलने के लिए • ⬆️ / Space / W कूदने के लिए • R फिर से शुरू करने के लिए
-</div>
-<div id="touch">
-  <button class="btn" id="btnLeft">⬅️</button>
-  <button class="btn" id="btnRight">➡️</button>
-  <button class="btn" id="btnJump">⬆️ कूदें</button>
+<div id="game-wrap">
+  <div id="hud">
+    <div class="hud-item">स्तर: <span id="h-level">1</span>/50</div>
+    <div class="hud-item">स्कोर: <span id="h-score">0</span></div>
+    <div class="hud-item">सिक्के: <span id="h-coins">0</span></div>
+    <div class="hud-item">जीवन: <span id="h-lives">3</span></div>
+    <div class="hud-item">पावर: <span id="h-power">कामेहामेहा</span></div>
+  </div>
+  <div id="canvas-box">
+    <canvas id="c" width="800" height="450"></canvas>
+    <div id="overlay">
+      <h1 id="ov-title">सुपर प्लेटफॉर्मर 50</h1>
+      <p id="ov-msg">अपना पात्र और कठिनाई स्तर चुनें। ईंट ब्लॉक्स को नीचे से तोड़ें और सुपर पावर्स पाएं!</p>
+      <div class="sel-row" id="diff-row">
+        <button class="sel-btn active" data-diff="easy">शुरुआती (5 जीवन)</button>
+        <button class="sel-btn" data-diff="normal">सामान्य (3 जीवन)</button>
+        <button class="sel-btn" data-diff="pro">अनुभवी (2 जीवन)</button>
+      </div>
+      <div class="sel-row" id="char-row">
+        <button class="sel-btn active" data-char="kame">वीर (कामेहामेहा)</button>
+        <button class="sel-btn" data-char="fire">अग्नि (फायरबॉल)</button>
+        <button class="sel-btn" data-char="wind">पवन (डबल जंप)</button>
+        <button class="sel-btn" data-char="shield">वज्र (शील्ड)</button>
+      </div>
+      <button class="primary-btn" id="start-btn">खेल शुरू करें</button>
+    </div>
+  </div>
+  <div id="controls-info">नियंत्रण: ← / → (A / D) चलें • ↑ / Space / W कूदें • F / X सुपर पावर • P पॉज़ • R रीस्टार्ट</div>
+  <div id="touch-controls">
+    <div class="t-group">
+      <button class="t-btn" id="btn-left">←</button>
+      <button class="t-btn" id="btn-right">→</button>
+    </div>
+    <div class="t-group">
+      <button class="t-btn power" id="btn-power">⚡ पावर</button>
+      <button class="t-btn" id="btn-jump">↑ कूदें</button>
+    </div>
+  </div>
 </div>
 <script>
-const canvas = document.getElementById('game');
+const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
-const scoreEl = document.getElementById('score');
-const coinsEl = document.getElementById('coins');
-const livesEl = document.getElementById('lives');
-const keys = { left: false, right: false, jump: false };
-
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-  if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') { keys.jump = true; e.preventDefault(); }
-  if (e.code === 'KeyR' && (gameState === 'over' || gameState === 'win')) { resetGame(); }
-});
-
-window.addEventListener('keyup', (e) => {
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-  if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keys.jump = false;
-});
-
-const bindBtn = (id, key) => {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', (e) => { e.preventDefault(); keys[key] = true; });
-  el.addEventListener('touchend', (e) => { e.preventDefault(); keys[key] = false; });
-  el.addEventListener('mousedown', () => keys[key] = true);
-  el.addEventListener('mouseup', () => keys[key] = false);
-  el.addEventListener('mouseleave', () => keys[key] = false);
-};
-bindBtn('btnLeft', 'left');
-bindBtn('btnRight', 'right');
-bindBtn('btnJump', 'jump');
-
-const GRAVITY = 0.6;
-const LEVEL_WIDTH = 2400;
-let cameraX = 0, score = 0, coinsCollected = 0, lives = 3, gameState = 'play';
-let player, platforms, coins, enemies, goal;
-
-function initLevel() {
-  player = { x: 60, y: 300, w: 32, h: 42, vx: 0, vy: 0, speed: 4.5, jumpPower: -13.5, grounded: false, facing: 1 };
-  platforms = [
-    { x: 0, y: 400, w: 700, h: 50, type: 'ground' },
-    { x: 780, y: 400, w: 620, h: 50, type: 'ground' },
-    { x: 1490, y: 400, w: 910, h: 50, type: 'ground' },
-    { x: 220, y: 310, w: 120, h: 24, type: 'brick' },
-    { x: 400, y: 240, w: 90, h: 24, type: 'block' },
-    { x: 560, y: 300, w: 100, h: 24, type: 'brick' },
-    { x: 860, y: 310, w: 140, h: 24, type: 'brick' },
-    { x: 1060, y: 230, w: 110, h: 24, type: 'block' },
-    { x: 1240, y: 300, w: 100, h: 24, type: 'brick' },
-    { x: 1620, y: 320, w: 130, h: 24, type: 'brick' },
-    { x: 1820, y: 250, w: 120, h: 24, type: 'block' },
-    { x: 2020, y: 330, w: 90, h: 24, type: 'brick' }
-  ];
-  coins = [
-    { x: 250, y: 270 }, { x: 290, y: 270 }, { x: 430, y: 200 }, { x: 595, y: 260 },
-    { x: 890, y: 270 }, { x: 930, y: 270 }, { x: 970, y: 270 }, { x: 1100, y: 190 },
-    { x: 1275, y: 260 }, { x: 1650, y: 280 }, { x: 1700, y: 280 }, { x: 1860, y: 210 }, { x: 1900, y: 210 }
-  ].map(c => ({ x: c.x, y: c.y, r: 10, collected: false }));
-  enemies = [
-    { x: 460, y: 368, w: 32, h: 32, vx: -1.5, minX: 320, maxX: 640, alive: true },
-    { x: 1000, y: 368, w: 32, h: 32, vx: -2, minX: 800, maxX: 1340, alive: true },
-    { x: 1750, y: 368, w: 32, h: 32, vx: -1.8, minX: 1520, maxX: 2050, alive: true }
-  ];
-  goal = { x: 2260, y: 240, w: 16, h: 160 };
-  cameraX = 0;
-  updateHud();
+const W = 800, H = 450;
+const POWER_NAMES = { kame: 'कामेहामेहा', fire: 'फायरबॉल', wind: 'डबल जंप', shield: 'शील्ड', magnet: 'मैग्नेट', life: '+1 जीवन' };
+const THEMES = [
+  { sky1: '#1d4ed8', sky2: '#93c5fd', ground: '#15803d', dirt: '#78350f', hill: '#1e40af', cloud: 'rgba(255,255,255,0.8)' },
+  { sky1: '#7c2d12', sky2: '#fb923c', ground: '#65a30d', dirt: '#451a03', hill: '#9a3412', cloud: 'rgba(254,215,170,0.75)' },
+  { sky1: '#0f172a', sky2: '#312e81', ground: '#334155', dirt: '#1e293b', hill: '#1e1b4b', cloud: 'rgba(148,163,184,0.35)' },
+  { sky1: '#0369a1', sky2: '#e0f2fe', ground: '#0284c7', dirt: '#475569', hill: '#0c4a6e', cloud: 'rgba(255,255,255,0.9)' },
+  { sky1: '#450a0a', sky2: '#dc2626', ground: '#292524', dirt: '#1c1917', hill: '#7f1d1d', cloud: 'rgba(252,165,165,0.35)' }
+];
+let state = { running: false, paused: false, level: 1, score: 0, coins: 0, lives: 3, diff: 'easy', charType: 'kame', power: 'kame', powerCooldown: 0, shieldTimer: 0, magnetTimer: 0, shake: 0, camX: 0, worldW: 2600, theme: THEMES[0], win: false };
+let player = {};
+let platforms = [], bricks = [], coins = [], enemies = [], powerups = [];
+let beams = [], fireballs = [], particles = [], floatTexts = [];
+let flag = { x: 2450, y: 270, h: 130 };
+let keys = {};
+function rand(seed) { let x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+function resetPlayer() { player = { x: 60, y: 300, w: 28, h: 38, vx: 0, vy: 0, onGround: false, facing: 1, jumps: 0, invuln: 0 }; }
+function generateLevel(lvl) {
+  state.level = lvl; state.theme = THEMES[Math.floor((lvl - 1) / 10) % THEMES.length]; state.worldW = 2400 + lvl * 45; state.camX = 0;
+  platforms = []; bricks = []; coins = []; enemies = []; powerups = []; beams = []; fireballs = []; particles = []; floatTexts = [];
+  const groundY = 400; const diffMult = state.diff === 'easy' ? 0.75 : state.diff === 'pro' ? 1.35 : 1.0;
+  let gx = 0; let seg = 0;
+  while (gx < state.worldW) {
+    let segW = 360 + Math.floor(rand(lvl * 100 + seg) * 280);
+    if (gx + segW > state.worldW) segW = state.worldW - gx;
+    platforms.push({ x: gx, y: groundY, w: segW, h: 60, type: 'ground' });
+    gx += segW;
+    if (gx < state.worldW - 420) { let gap = 75 + Math.floor(rand(lvl * 200 + seg) * Math.min(85, 30 + lvl * 1.4)); gx += gap; }
+    seg++;
+  }
+  let px = 220; let idx = 0;
+  while (px < state.worldW - 350) {
+    const py = 230 + Math.floor(rand(lvl * 300 + idx) * 95);
+    const count = 2 + Math.floor(rand(lvl * 400 + idx) * 3);
+    for (let i = 0; i < count; i++) {
+      const bx = px + i * 38; const isPower = (i === Math.floor(count / 2)) && (idx % 2 === 0);
+      bricks.push({ x: bx, y: py, w: 36, h: 32, broken: false, hasPower: isPower });
+      if (i % 2 === 0) coins.push({ x: bx + 18, y: py - 24, collected: false });
+    }
+    const enemyCount = 1 + (rand(lvl * 500 + idx) < Math.min(0.85, 0.25 + lvl * 0.015) ? 1 : 0);
+    for (let e = 0; e < enemyCount; e++) {
+      const kindRoll = rand(lvl * 600 + idx * 7 + e); const type = kindRoll > 0.72 ? 'fly' : kindRoll > 0.42 ? 'hop' : 'walk';
+      enemies.push({ x: px + 40 + e * 65, y: type === 'fly' ? py - 50 : groundY - 30, w: 30, h: 30, vx: (type === 'walk' ? 65 : 80) * diffMult * (e % 2 ? -1 : 1), vy: 0, type, hp: type === 'hop' ? 2 : 1, baseY: py - 50, alive: true, phase: idx + e });
+    }
+    px += 210 + Math.floor(rand(lvl * 700 + idx) * 140); idx++;
+  }
+  if (lvl % 10 === 0) { enemies.push({ x: state.worldW - 420, y: groundY - 64, w: 58, h: 64, vx: -95 * diffMult, vy: 0, type: 'boss', hp: 6 + lvl / 5, baseY: groundY - 64, alive: true, phase: 0 }); }
+  flag = { x: state.worldW - 140, y: groundY - 135, h: 135 };
+  resetPlayer(); updateHUD();
 }
-
-function resetGame() { score = 0; coinsCollected = 0; lives = 3; gameState = 'play'; initLevel(); }
-function updateHud() { scoreEl.textContent = score; coinsEl.textContent = coinsCollected; livesEl.textContent = lives; }
-function rectOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
-function loseLife() { lives--; updateHud(); if (lives <= 0) gameState = 'over'; else initLevel(); }
-
-function update() {
-  if (gameState !== 'play') return;
-  if (keys.left) { player.vx = -player.speed; player.facing = -1; }
-  else if (keys.right) { player.vx = player.speed; player.facing = 1; }
-  else player.vx *= 0.8;
-  if (keys.jump && player.grounded) { player.vy = player.jumpPower; player.grounded = false; }
-  player.vy += GRAVITY;
-  player.x += player.vx;
-  if (player.x < 0) player.x = 0;
-  if (player.x + player.w > LEVEL_WIDTH) player.x = LEVEL_WIDTH - player.w;
-  for (const p of platforms) {
-    if (rectOverlap(player, p)) {
-      if (player.vx > 0) player.x = p.x - player.w;
-      else if (player.vx < 0) player.x = p.x + p.w;
+function updateHUD() {
+  document.getElementById('h-level').textContent = state.level; document.getElementById('h-score').textContent = state.score;
+  document.getElementById('h-coins').textContent = state.coins; document.getElementById('h-lives').textContent = state.lives;
+  document.getElementById('h-power').textContent = POWER_NAMES[state.power] || state.power;
+}
+function spawnParticles(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) { particles.push({ x, y, vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.8) * 240, life: 0.45 + Math.random() * 0.25, color, r: 3 + Math.random() * 3 }); }
+}
+function addText(x, y, txt, color = '#fbbf24') { floatTexts.push({ x, y, txt, color, life: 0.9 }); }
+function triggerPower() {
+  if (!state.running || state.paused || state.powerCooldown > 0) return;
+  const dir = player.facing;
+  if (state.power === 'kame') {
+    beams.push({ x: player.x + (dir > 0 ? player.w : -340), y: player.y + 8, w: 340, h: 24, dir, life: 0.38 });
+    state.powerCooldown = state.diff === 'easy' ? 0.55 : 0.9; state.shake = 7; addText(player.x, player.y - 14, 'कामेहामेहा!', '#38bdf8');
+  } else if (state.power === 'fire') {
+    fireballs.push({ x: player.x + player.w / 2, y: player.y + 14, vx: dir * 420, vy: -80, life: 1.6 }); state.powerCooldown = 0.28;
+  } else if (state.power === 'shield') {
+    state.shieldTimer = 4.0; state.powerCooldown = 6.0; addText(player.x, player.y - 14, 'शील्ड सक्रिय!', '#22d3ee');
+  } else if (state.power === 'wind') {
+    player.vy = -520; spawnParticles(player.x + player.w / 2, player.y + player.h, '#e0f2fe', 8); state.powerCooldown = 0.65;
+  }
+}
+function hitTest(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+function hurtPlayer() {
+  if (player.invuln > 0 || state.shieldTimer > 0) return;
+  state.lives--; state.shake = 10; spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 16);
+  if (state.lives <= 0) { state.running = false; showOverlay('गेम ओवर!', `आप स्तर ${state.level} तक पहुँचे। कुल स्कोर: ${state.score}`, 'फिर से खेलें'); }
+  else { player.invuln = 1.6; resetPlayer(); state.camX = 0; }
+  updateHUD();
+}
+function update(dt) {
+  if (!state.running || state.paused) return;
+  state.powerCooldown = Math.max(0, state.powerCooldown - dt); state.shieldTimer = Math.max(0, state.shieldTimer - dt);
+  state.magnetTimer = Math.max(0, state.magnetTimer - dt); state.shake = Math.max(0, state.shake - dt * 28); player.invuln = Math.max(0, player.invuln - dt);
+  const speed = state.charType === 'wind' ? 305 : 265;
+  if (keys['ArrowLeft'] || keys['KeyA']) { player.vx = -speed; player.facing = -1; }
+  else if (keys['ArrowRight'] || keys['KeyD']) { player.vx = speed; player.facing = 1; }
+  else { player.vx *= 0.8; if (Math.abs(player.vx) < 4) player.vx = 0; }
+  player.vy += 1250 * dt; player.x += player.vx * dt; player.x = Math.max(0, Math.min(state.worldW - player.w, player.x)); player.y += player.vy * dt; player.onGround = false;
+  for (const p of platforms) { if (hitTest(player, p) && player.vy >= 0 && player.y + player.h - player.vy * dt <= p.y + 12) { player.y = p.y - player.h; player.vy = 0; player.onGround = true; player.jumps = 0; } }
+  for (const b of bricks) {
+    if (b.broken) continue;
+    if (hitTest(player, b)) {
+      if (player.vy > 0 && player.y + player.h - player.vy * dt <= b.y + 10) { player.y = b.y - player.h; player.vy = 0; player.onGround = true; player.jumps = 0; }
+      else if (player.vy < 0 && player.y - player.vy * dt >= b.y + b.h - 10) {
+        player.y = b.y + b.h; player.vy = 60; b.broken = true; state.score += 50; spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#d97706', 10);
+        if (b.hasPower) { const pool = ['kame', 'fire', 'wind', 'shield', 'magnet', 'life']; const pType = pool[Math.floor(Math.random() * pool.length)]; powerups.push({ x: b.x + 6, y: b.y - 28, w: 24, h: 24, vy: -120, type: pType, collected: false }); addText(b.x, b.y - 10, POWER_NAMES[pType] + '!', '#38bdf8'); }
+        updateHUD();
+      }
     }
   }
-  player.y += player.vy;
-  player.grounded = false;
-  for (const p of platforms) {
-    if (rectOverlap(player, p)) {
-      if (player.vy > 0) { player.y = p.y - player.h; player.vy = 0; player.grounded = true; }
-      else if (player.vy < 0) { player.y = p.y + p.h; player.vy = 0; }
+  if (player.y > H + 80) hurtPlayer();
+  for (const pw of powerups) {
+    if (pw.collected) continue; pw.vy += 420 * dt; pw.y += pw.vy * dt;
+    for (const p of platforms) { if (hitTest(pw, p) && pw.vy > 0) { pw.y = p.y - pw.h; pw.vy = 0; } }
+    if (hitTest(player, pw)) {
+      pw.collected = true; state.score += 150;
+      if (pw.type === 'life') { state.lives++; addText(pw.x, pw.y, '+1 जीवन!', '#4ade80'); }
+      else if (pw.type === 'magnet') { state.magnetTimer = 8; addText(pw.x, pw.y, 'मैग्नेट 8s!', '#f472b6'); }
+      else if (pw.type === 'shield') { state.shieldTimer = 6; state.power = 'shield'; addText(pw.x, pw.y, 'शील्ड सक्रिय!', '#22d3ee'); }
+      else { state.power = pw.type; addText(pw.x, pw.y, POWER_NAMES[pw.type] + ' मिला!', '#38bdf8'); }
+      updateHUD();
     }
   }
-  if (player.y > canvas.height + 60) { loseLife(); return; }
   for (const c of coins) {
     if (c.collected) continue;
-    const coinBox = { x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2 };
-    if (rectOverlap(player, coinBox)) { c.collected = true; coinsCollected++; score += 100; updateHud(); }
+    if (state.magnetTimer > 0) { const dx = (player.x + player.w / 2) - c.x, dy = (player.y + player.h / 2) - c.y; const dist = Math.hypot(dx, dy); if (dist < 170 && dist > 1) { c.x += (dx / dist) * 280 * dt; c.y += (dy / dist) * 280 * dt; } }
+    if (Math.hypot((player.x + player.w / 2) - c.x, (player.y + player.h / 2) - c.y) < 26) { c.collected = true; state.coins++; state.score += 20; spawnParticles(c.x, c.y, '#facc15', 5); updateHUD(); }
   }
+  for (const bm of beams) {
+    bm.life -= dt;
+    for (const e of enemies) { if (e.alive && hitTest(bm, e)) { e.hp -= 5; if (e.hp <= 0) { e.alive = false; state.score += e.type === 'boss' ? 800 : 120; spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#38bdf8', 14); updateHUD(); } } }
+  }
+  beams = beams.filter(b => b.life > 0);
+  for (const f of fireballs) {
+    f.life -= dt; f.vy += 900 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
+    if (f.y > 392) { f.y = 392; f.vy = -260; }
+    for (const e of enemies) { if (e.alive && hitTest({ x: f.x - 8, y: f.y - 8, w: 16, h: 16 }, e)) { e.hp -= 1; f.life = 0; spawnParticles(f.x, f.y, '#f97316', 8); if (e.hp <= 0) { e.alive = false; state.score += e.type === 'boss' ? 800 : 100; updateHUD(); } } }
+  }
+  fireballs = fireballs.filter(f => f.life > 0);
   for (const e of enemies) {
     if (!e.alive) continue;
-    e.x += e.vx;
-    if (e.x <= e.minX || e.x + e.w >= e.maxX) e.vx *= -1;
-    if (rectOverlap(player, e)) {
-      if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 14) { e.alive = false; player.vy = -9; score += 200; updateHud(); }
-      else { loseLife(); return; }
+    e.x += e.vx * dt; e.phase += dt * 4;
+    if (e.type === 'fly') e.y = e.baseY + Math.sin(e.phase) * 28;
+    else if (e.type === 'hop') { e.vy += 900 * dt; e.y += e.vy * dt; if (e.y > 370) { e.y = 370; e.vy = -340; } }
+    else if (e.type === 'boss') { if (e.x < state.worldW - 600 || e.x > state.worldW - 180) e.vx *= -1; }
+    if (e.x < 10 || e.x > state.worldW - 40) e.vx *= -1;
+    if (hitTest(player, e)) {
+      if (player.vy > 0 && player.y + player.h - player.vy * dt <= e.y + 14) { e.hp -= 1; player.vy = -360; if (e.hp <= 0) { e.alive = false; state.score += e.type === 'boss' ? 800 : 100; spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#a855f7', 12); } updateHUD(); }
+      else if (state.shieldTimer > 0) { e.alive = false; state.score += 100; spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#22d3ee', 12); updateHUD(); }
+      else { hurtPlayer(); }
     }
   }
-  if (rectOverlap(player, goal)) { score += 500; gameState = 'win'; updateHud(); }
-  cameraX = Math.max(0, Math.min(player.x - canvas.width / 3, LEVEL_WIDTH - canvas.width));
-}
-
-function drawClouds() {
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  const clouds = [120, 480, 900, 1320, 1780, 2150];
-  for (const cx of clouds) {
-    const sx = cx - cameraX * 0.5;
-    ctx.beginPath(); ctx.arc(sx, 80, 24, 0, Math.PI * 2); ctx.arc(sx + 24, 72, 30, 0, Math.PI * 2);
-    ctx.arc(sx + 52, 82, 22, 0, Math.PI * 2); ctx.fill();
+  if (hitTest(player, { x: flag.x, y: flag.y, w: 30, h: flag.h })) {
+    state.score += 500;
+    if (state.level >= 50) { state.running = false; showOverlay('बधाई हो! आपने सभी 50 स्तर जीत लिए!', `अंतिम स्कोर: ${state.score} | सिक्के: ${state.coins}`, 'फिर से खेलें'); }
+    else { addText(flag.x, flag.y - 20, `स्तर ${state.level} पूर्ण!`, '#4ade80'); generateLevel(state.level + 1); }
   }
+  particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt; p.life -= dt; });
+  particles = particles.filter(p => p.life > 0);
+  floatTexts.forEach(t => { t.y -= 42 * dt; t.life -= dt; });
+  floatTexts = floatTexts.filter(t => t.life > 0);
+  const targetCam = player.x - W * 0.35; state.camX += (Math.max(0, Math.min(state.worldW - W, targetCam)) - state.camX) * 0.12;
 }
-
 function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#5c94fc'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  drawClouds();
+  const th = state.theme;
+  const grad = ctx.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, th.sky1); grad.addColorStop(1, th.sky2);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
   ctx.save();
-  ctx.translate(-cameraX, 0);
-  for (const p of platforms) {
-    if (p.type === 'ground') { ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x, p.y, p.w, 12); ctx.fillStyle = '#92400e'; ctx.fillRect(p.x, p.y + 12, p.w, p.h - 12); }
-    else if (p.type === 'block') { ctx.fillStyle = '#f59e0b'; ctx.fillRect(p.x, p.y, p.w, p.h); ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.strokeRect(p.x, p.y, p.w, p.h); }
-    else { ctx.fillStyle = '#b45309'; ctx.fillRect(p.x, p.y, p.w, p.h); ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2; ctx.strokeRect(p.x, p.y, p.w, p.h); }
+  if (state.shake > 0) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+  ctx.fillStyle = th.cloud;
+  for (let i = 0; i < 8; i++) {
+    const cx = ((i * 220 - state.camX * 0.25) % (W + 200) + W + 200) % (W + 200) - 100; const cy = 48 + (i % 3) * 34;
+    ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.arc(cx + 24, cy - 8, 28, 0, Math.PI * 2); ctx.arc(cx + 50, cy, 22, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = th.hill;
+  for (let i = 0; i < 7; i++) { const hx = ((i * 260 - state.camX * 0.4) % (W + 300) + W + 300) % (W + 300) - 150; ctx.beginPath(); ctx.arc(hx, 420, 120 + (i % 2) * 30, Math.PI, 0); ctx.fill(); }
+  ctx.translate(-state.camX, 0);
+  for (const p of platforms) { ctx.fillStyle = th.dirt; ctx.fillRect(p.x, p.y, p.w, p.h); ctx.fillStyle = th.ground; ctx.fillRect(p.x, p.y, p.w, 10); }
+  for (const b of bricks) {
+    if (b.broken) continue;
+    ctx.fillStyle = b.hasPower ? '#eab308' : '#b45309'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.strokeRect(b.x, b.y, b.w, b.h);
+    if (b.hasPower) { ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('?', b.x + 12, b.y + 23); }
   }
   for (const c of coins) {
-    if (c.collected) continue;
-    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2; ctx.stroke();
+    if (c.collected) continue; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2; ctx.stroke();
   }
+  for (const pw of powerups) {
+    if (pw.collected) continue; ctx.fillStyle = pw.type === 'life' ? '#22c55e' : pw.type === 'kame' ? '#38bdf8' : pw.type === 'fire' ? '#f97316' : '#e879f9'; ctx.beginPath(); ctx.arc(pw.x + 12, pw.y + 12, 12, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('★', pw.x + 7, pw.y + 16);
+  }
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(flag.x, flag.y, 8, flag.h); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(flag.x + 8, flag.y); ctx.lineTo(flag.x + 54, flag.y + 20); ctx.lineTo(flag.x + 8, flag.y + 40); ctx.fill();
   for (const e of enemies) {
-    if (!e.alive) continue;
-    ctx.fillStyle = '#7c2d12'; ctx.fillRect(e.x, e.y, e.w, e.h); ctx.fillStyle = '#fff';
-    ctx.fillRect(e.x + 6, e.y + 8, 6, 6); ctx.fillRect(e.x + 20, e.y + 8, 6, 6);
-    ctx.fillStyle = '#000'; ctx.fillRect(e.x + 8, e.y + 10, 3, 3); ctx.fillRect(e.x + 22, e.y + 10, 3, 3);
+    if (!e.alive) continue; ctx.fillStyle = e.type === 'boss' ? '#991b1b' : e.type === 'fly' ? '#6366f1' : e.type === 'hop' ? '#16a34a' : '#7c2d12'; ctx.fillRect(e.x, e.y, e.w, e.h); ctx.fillStyle = '#fff'; ctx.fillRect(e.x + 6, e.y + 8, 6, 6); ctx.fillRect(e.x + e.w - 12, e.y + 8, 6, 6);
+    if (e.type === 'boss') { ctx.fillStyle = '#ef4444'; ctx.fillRect(e.x, e.y - 10, (e.w * Math.max(0, e.hp)) / (6 + state.level / 5), 6); }
   }
-  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(goal.x, goal.y, 8, goal.h);
-  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(goal.x + 8, goal.y); ctx.lineTo(goal.x + 56, goal.y + 22); ctx.lineTo(goal.x + 8, goal.y + 44); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#ef4444'; ctx.fillRect(player.x, player.y, player.w, 16);
-  ctx.fillStyle = '#fed7aa'; ctx.fillRect(player.x + 4, player.y + 10, player.w - 8, 12);
-  ctx.fillStyle = '#1d4ed8'; ctx.fillRect(player.x + 2, player.y + 22, player.w - 4, 16);
-  ctx.fillStyle = '#78350f'; ctx.fillRect(player.x, player.y + 36, 12, 6); ctx.fillRect(player.x + player.w - 12, player.y + 36, 12, 6);
+  if (player.invuln <= 0 || Math.floor(player.invuln * 14) % 2 === 0) { ctx.fillStyle = state.charType === 'fire' ? '#dc2626' : state.charType === 'wind' ? '#10b981' : state.charType === 'shield' ? '#06b6d4' : '#2563eb'; ctx.fillRect(player.x, player.y, player.w, player.h); ctx.fillStyle = '#fde68a'; ctx.fillRect(player.x + 5, player.y + 5, player.w - 10, 12); ctx.fillStyle = '#ef4444'; ctx.fillRect(player.x - 2, player.y, player.w + 4, 7); if (state.shieldTimer > 0) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 28, 0, Math.PI * 2); ctx.stroke(); } }
+  for (const bm of beams) { ctx.fillStyle = 'rgba(56, 189, 248, 0.85)'; ctx.fillRect(bm.x, bm.y, bm.w, bm.h); ctx.fillStyle = '#ffffff'; ctx.fillRect(bm.x, bm.y + 6, bm.w, bm.h - 12); }
+  for (const f of fireballs) { ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(f.x, f.y, 8, 0, Math.PI * 2); ctx.fill(); }
+  for (const p of particles) { ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life * 2); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.font = 'bold 16px sans-serif';
+  for (const t of floatTexts) { ctx.fillStyle = t.color; ctx.fillText(t.txt, t.x, t.y); }
   ctx.restore();
-  if (gameState !== 'play') {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 36px sans-serif'; ctx.textAlign = 'center';
-    const msg = gameState === 'win' ? 'बधाई हो! आप जीत गए!' : 'गेम ओवर!';
-    ctx.fillText(msg, canvas.width / 2, canvas.height / 2 - 20);
-    ctx.font = '20px sans-serif'; ctx.fillText('फिर से खेलने के लिए R दबाएँ (स्कोर: ' + score + ')', canvas.width / 2, canvas.height / 2 + 24);
-  }
 }
-
-function loop() { update(); draw(); requestAnimationFrame(loop); }
-initLevel();
-loop();
+function showOverlay(title, msg, btnTxt) { document.getElementById('ov-title').textContent = title; document.getElementById('ov-msg').textContent = msg; document.getElementById('start-btn').textContent = btnTxt; document.getElementById('overlay').classList.remove('hidden'); }
+function startGame() { state.lives = state.diff === 'easy' ? 5 : state.diff === 'pro' ? 2 : 3; state.score = 0; state.coins = 0; state.power = state.charType; state.shieldTimer = 0; state.magnetTimer = 0; generateLevel(1); state.running = true; state.paused = false; document.getElementById('overlay').classList.add('hidden'); }
+function jump() {
+  if (!state.running || state.paused) return;
+  const maxJumps = (state.charType === 'wind' || state.power === 'wind') ? 2 : 1;
+  if (player.onGround || player.jumps < maxJumps) { player.vy = -515; player.onGround = false; player.jumps++; spawnParticles(player.x + player.w / 2, player.y + player.h, '#e2e8f0', 4); }
+}
+document.querySelectorAll('#diff-row .sel-btn').forEach(b => b.onclick = () => { document.querySelectorAll('#diff-row .sel-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); state.diff = b.dataset.diff; });
+document.querySelectorAll('#char-row .sel-btn').forEach(b => b.onclick = () => { document.querySelectorAll('#char-row .sel-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); state.charType = b.dataset.char; });
+document.getElementById('start-btn').onclick = startGame;
+window.addEventListener('keydown', e => { if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); keys[e.code] = true; if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW') jump(); if (e.code === 'KeyF' || e.code === 'KeyX') triggerPower(); if (e.code === 'KeyP') state.paused = !state.paused; if (e.code === 'KeyR') startGame(); });
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+function bindTouch(id, code, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); if (code) keys[code] = true; if (fn) fn(); });
+  el.addEventListener('pointerup', e => { e.preventDefault(); if (code) keys[code] = false; });
+  el.addEventListener('pointercancel', () => { if (code) keys[code] = false; });
+}
+bindTouch('btn-left', 'ArrowLeft'); bindTouch('btn-right', 'ArrowRight'); bindTouch('btn-jump', null, jump); bindTouch('btn-power', null, triggerPower);
+let last = performance.now();
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
